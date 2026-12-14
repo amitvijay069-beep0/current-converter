@@ -828,6 +828,25 @@ try {
 
 setTheme(savedTheme);
 </script>
+<script>
+if ("serviceWorker" in navigator) {
 
+    window.addEventListener("load", function() {
+
+        navigator.serviceWorker.register("./sw.js")
+            .then(function() {
+                console.log("Offline mode enabled");
+            })
+            .catch(function(error) {
+                console.log(
+                    "Service Worker Error:",
+                    error
+                );
+            });
+
+    });
+
+}
+</script>
 </body>
 </html>
