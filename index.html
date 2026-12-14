@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+<title>Current Converter</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+}
+
+body.dark { background: #101827; }
+body.light { background: #eaf0ff; }
+body.power { background: #000; }
+
+.container {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 55px 20px 25px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px #0003;
+}
+
+.dark .container {
+    background: linear-gradient(145deg,#152b64,#4730a2);
+    color: white;
+}
+
+.light .container {
+    background: white;
+    color: #152b64;
+}
+
+.power .container {
+    background: black;
+    color: white;
+    border: 1px solid #444;
+    box-shadow: none;
+}
+
+h2 {
+    text-align: center;
+    font-size: 23px;
+    margin: 0 0 8px;
+}
+
+.designer {
+    text-align: center;
+    font-size: 12px;
+    font-style: italic;
+    letter-spacing: 1px;
+    color: #a5f3fc;
+    margin: 0 0 25px;
+}
+
+.light .designer { color: #365ca0; }
+
+/* TOP CORNER BUTTONS */
+
+.top-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    color: #152b64;
+    font-size: 21px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.calculator-icon {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+}
+
+.theme-menu {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+}
+
+.theme-options {
+    position: absolute;
+    top: 43px;
+    right: 0;
+    width: 165px;
+    padding: 8px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.theme-options button {
+    display: block;
+    width: 100%;
+    padding: 12px 8px;
+    margin: 2px 0;
+    border: none;
+    border-radius: 7px;
+    background: white;
+    color: #152b64;
+    text-align: left;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.theme-options button.active {
+    background: #FFBF00;
+}
+
+/* CONVERTER */
+
+label {
+    display: block;
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+#current {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #aaa;
+    border-radius: 10px;
+    background: white;
+    color: #152b64;
+    font-size: 20px;
+}
+
+.button-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.button-grid button {
+    padding: 15px 5px;
+    border: 1px solid white;
+    border-radius: 10px;
+    background: white;
+    color: #152b64;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.button-grid button.active {
+    background: #FFBF00;
+    border-color: #FFBF00;
+    box-shadow: 0 0 12px #ffbf0080;
+}
+
+.result-box {
+    padding: 20px;
+    border: 1px solid #ffffff50;
+    border-radius: 15px;
+    background: #ffffff1f;
+    text-align: center;
+}
+
+.light .result-box {
+    background: #edf4ff;
+    border-color: #c7d7f5;
+}
+
+.result-title {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+#result {
+    margin-top: 15px;
+    font-size: 30px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* NORMAL CALCULATOR */
+
+#calcDisplay {
+    width: 100%;
+    padding: 16px;
+    margin: 15px 0;
+    border: 1px solid #aaa;
+    border-radius: 10px;
+    background: white;
+    color: #152b64;
+    text-align: right;
+    font-size: 29px;
+    font-weight: bold;
+}
+
+.calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 10px;
+}
+
+.calculator-grid button {
+    padding: 18px 4px;
+    border: none;
+    border-radius: 10px;
+    background: white;
+    color: #152b64;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.calculator-grid .operator {
+    background: #dbeafe;
+}
+
+.calculator-grid .equals {
+    background: #FFBF00;
+}
+
+.calculator-grid .clear {
+    background: #ef4444;
+    color: white;
+}
+
+/* POWER SAVING */
+
+.power #current,
+.power #calcDisplay {
+    background: #111;
+    color: white;
+    border-color: #666;
+}
+
+.power .button-grid button,
+.power .calculator-grid button {
+    background: #111;
+    color: white;
+    border: 1px solid #555;
+}
+
+.power .button-grid button.active,
+.power .calculator-grid .equals {
+    background: #FFBF00;
+    color: black;
+    box-shadow: none;
+}
+
+.power .calculator-grid .clear {
+    background: #991b1b;
+    color: white;
+}
+
+.power .result-box {
+    background: black;
+    border-color: #555;
+}
+
+.power .top-icon {
+    background: #222;
+    color: white;
+}
+
+.power .theme-options {
+    background: #111;
+    border: 1px solid #555;
+}
+
+.power .theme-options button {
+    background: #111;
+    color: white;
+}
+
+.power .theme-options button.active {
+    background: #FFBF00;
+    color: black;
+}
+
+.power * {
+    animation: none !important;
+    transition: none !important;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #67e8f9;
+    outline-offset: 2px;
+}
+
+@media (max-width:360px) {
+    .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    h2 { font-size: 20px; }
+
+    .button-grid,
+    .calculator-grid {
+        gap: 6px;
+    }
+
+    .button-grid button {
+        font-size: 12px;
+        padding: 13px 3px;
+    }
+}
+</style>
+</head>
+
+<body class="dark">
+
+<div class="container">
+
+    <!-- TOP LEFT: CALCULATOR -->
+
+    <button type="button"
+            id="calculatorToggle"
+            class="top-icon calculator-icon"
+            aria-label="Open calculator">
+        ±
+    </button>
+
+    <!-- TOP RIGHT: THEME -->
+
+    <div class="theme-menu">
+
+        <button type="button"
+                id="themeToggle"
+                class="top-icon"
+                aria-label="Choose display mode"
+                aria-expanded="false">
+            ☀️
+        </button>
+
+        <div id="themeOptions"
+             class="theme-options"
+             hidden>
+
+            <button type="button" data-theme="light">
+                ☀️ Light Mode
+            </button>
+
+            <button type="button" data-theme="dark">
+                🌙 Dark Mode
+            </button>
+
+            <button type="button" data-theme="power">
+                🔋 Power Saving
+            </button>
+
+        </div>
+    </div>
+
+    <!-- CURRENT CONVERTER -->
+
+    <div id="converterPanel">
+
+        <h2>⚡ Current Converter</h2>
+
+        <p class="designer">
+            Designed by: Anurag R&amp;D
+        </p>
+
+        <label for="current">Enter Value</label>
+
+        <input type="number"
+               id="current"
+               step="any"
+               placeholder="Enter current value">
+
+        <div class="button-grid">
+
+            <button type="button"
+                    class="active"
+                    data-factor="1000"
+                    data-unit="mA">
+                A to mA
+            </button>
+
+            <button type="button"
+                    data-factor="0.001"
+                    data-unit="A">
+                mA to A
+            </button>
+
+            <button type="button"
+                    data-factor="1000000"
+                    data-unit="µA">
+                A to µA
+            </button>
+
+            <button type="button"
+                    data-factor="0.000001"
+                    data-unit="A">
+                µA to A
+            </button>
+
+            <button type="button"
+                    data-factor="1000"
+                    data-unit="µA">
+                mA to µA
+            </button>
+
+            <button type="button"
+                    data-factor="0.001"
+                    data-unit="mA">
+                µA to mA
+            </button>
+
+        </div>
+
+        <div class="result-box">
+            <div class="result-title">
+                Converted Result:
+            </div>
+
+            <div id="result" aria-live="polite">
+                Enter a value
+            </div>
+        </div>
+
+        <div class="footer">
+            Select a conversion button to calculate instantly
+        </div>
+
+    </div>
+
+    <!-- NORMAL CALCULATOR -->
+
+    <div id="calculatorPanel" hidden>
+
+        <h2>🧮 Calculator</h2>
+
+        <p class="designer">
+            Designed by: Anurag R&amp;D
+        </p>
+
+        <input type="text"
+               id="calcDisplay"
+               value="0"
+               readonly
+               aria-label="Calculator display">
+
+        <div class="calculator-grid">
+
+            <button type="button" class="clear"
+                    data-calc="AC">AC</button>
+            <button type="button"
+                    data-calc="back">⌫</button>
+            <button type="button"
+                    data-calc="%">%</button>
+            <button type="button" class="operator"
+                    data-calc="/">÷</button>
+
+            <button type="button" data-calc="7">7</button>
+            <button type="button" data-calc="8">8</button>
+            <button type="button" data-calc="9">9</button>
+            <button type="button" class="operator"
+                    data-calc="*">×</button>
+
+            <button type="button" data-calc="4">4</button>
+            <button type="button" data-calc="5">5</button>
+            <button type="button" data-calc="6">6</button>
+            <button type="button" class="operator"
+                    data-calc="-">−</button>
+
+            <button type="button" data-calc="1">1</button>
+            <button type="button" data-calc="2">2</button>
+            <button type="button" data-calc="3">3</button>
+            <button type="button" class="operator"
+                    data-calc="+">+</button>
+
+            <button type="button"
+                    data-calc="sign">±</button>
+            <button type="button" data-calc="0">0</button>
+            <button type="button" data-calc=".">.</button>
+            <button type="button" class="equals"
+                    data-calc="=">=</button>
+
+        </div>
+
+        <div class="footer">
+            Tap ← to return to Current Converter
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+/* CURRENT CONVERTER */
+
+const currentInput = document.getElementById("current");
+const result = document.getElementById("result");
+const conversionButtons =
+    document.querySelectorAll(".button-grid button");
+
+let selectedButton = conversionButtons[0];
+
+function calculateCurrent() {
+    const raw = currentInput.value.trim();
+
+    if (raw === "") {
+        result.textContent = "Enter a value";
+        return;
+    }
+
+    const value = Number(raw);
+    const factor = Number(selectedButton.dataset.factor);
+    const answer = value * factor;
+
+    if (!Number.isFinite(value) ||
+        !Number.isFinite(answer)) {
+        result.textContent = "Invalid value";
+        return;
+    }
+
+    result.textContent =
+        Number(answer.toPrecision(12)).toString() +
+        " " + selectedButton.dataset.unit;
+}
+
+conversionButtons.forEach(function(button) {
+    button.setAttribute(
+        "aria-pressed",
+        String(button === selectedButton)
+    );
+
+    button.addEventListener("click", function() {
+        conversionButtons.forEach(function(btn) {
+            btn.classList.remove("active");
+            btn.setAttribute("aria-pressed", "false");
+        });
+
+        selectedButton = button;
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
+
+        calculateCurrent();
+    });
+});
+
+currentInput.addEventListener("input", calculateCurrent);
+
+
+/* SWITCH BETWEEN SCREENS */
+
+const calculatorToggle =
+    document.getElementById("calculatorToggle");
+const converterPanel =
+    document.getElementById("converterPanel");
+const calculatorPanel =
+    document.getElementById("calculatorPanel");
+
+calculatorToggle.addEventListener("click", function() {
+    const openCalculator = calculatorPanel.hidden;
+
+    calculatorPanel.hidden = !openCalculator;
+    converterPanel.hidden = openCalculator;
+
+    calculatorToggle.textContent =
+        openCalculator ? "←" : "±";
+
+    calculatorToggle.setAttribute(
+        "aria-label",
+        openCalculator
+            ? "Back to current converter"
+            : "Open calculator"
+    );
+
+    themeOptions.hidden = true;
+    themeToggle.setAttribute("aria-expanded", "false");
+});
+
+
+/* NORMAL CALCULATOR */
+
+const calcDisplay =
+    document.getElementById("calcDisplay");
+const calcButtons =
+    document.querySelectorAll(".calculator-grid button");
+
+let currentNumber = "0";
+let previousNumber = null;
+let operator = null;
+let waitingForNext = false;
+let errorState = false;
+
+function updateDisplay() {
+    calcDisplay.value = currentNumber;
+}
+
+function formatNumber(number) {
+    if (!Number.isFinite(number)) return "Error";
+    return Number(number.toPrecision(12)).toString();
+}
+
+function resetCalculator() {
+    currentNumber = "0";
+    previousNumber = null;
+    operator = null;
+    waitingForNext = false;
+    errorState = false;
+    updateDisplay();
+}
+
+function performCalculation(a, b, op) {
+    switch (op) {
+        case "+": return a + b;
+        case "-": return a - b;
+        case "*": return a * b;
+        case "/": return b === 0 ? NaN : a / b;
+        default: return b;
+    }
+}
+
+function calculatorInput(key) {
+
+    if (key === "AC") {
+        resetCalculator();
+        return;
+    }
+
+    if (errorState) {
+        resetCalculator();
+    }
+
+    if (/^[0-9]$/.test(key)) {
+
+        if (waitingForNext) {
+            currentNumber = key;
+            waitingForNext = false;
+        } else {
+            currentNumber =
+                currentNumber === "0"
+                    ? key
+                    : currentNumber + key;
+        }
+
+    } else if (key === ".") {
+
+        if (waitingForNext) {
+            currentNumber = "0.";
+            waitingForNext = false;
+        } else if (!currentNumber.includes(".")) {
+            currentNumber += ".";
+        }
+
+    } else if (key === "sign") {
+
+        if (currentNumber !== "0") {
+            currentNumber =
+                currentNumber.startsWith("-")
+                    ? currentNumber.slice(1)
+                    : "-" + currentNumber;
+        }
+
+    } else if (key === "%") {
+
+        currentNumber =
+            formatNumber(Number(currentNumber) / 100);
+
+    } else if (key === "back") {
+
+        if (waitingForNext) {
+            currentNumber = "0";
+            waitingForNext = false;
+        } else {
+            currentNumber = currentNumber.slice(0, -1);
+
+            if (currentNumber === "" ||
+                currentNumber === "-") {
+                currentNumber = "0";
+            }
+        }
+
+    } else if (["+", "-", "*", "/"].includes(key)) {
+
+        if (operator !== null &&
+            previousNumber !== null &&
+            !waitingForNext) {
+
+            const answer = performCalculation(
+                previousNumber,
+                Number(currentNumber),
+                operator
+            );
+
+            currentNumber = formatNumber(answer);
+
+            if (currentNumber === "Error") {
+                errorState = true;
+                previousNumber = null;
+                operator = null;
+                updateDisplay();
+                return;
+            }
+        }
+
+        previousNumber = Number(currentNumber);
+        operator = key;
+        waitingForNext = true;
+
+    } else if (key === "=") {
+
+        if (operator !== null &&
+            previousNumber !== null &&
+            !waitingForNext) {
+
+            const answer = performCalculation(
+                previousNumber,
+                Number(currentNumber),
+                operator
+            );
+
+            currentNumber = formatNumber(answer);
+
+            if (currentNumber === "Error") {
+                errorState = true;
+            }
+
+            previousNumber = null;
+            operator = null;
+            waitingForNext = true;
+        }
+    }
+
+    updateDisplay();
+}
+
+calcButtons.forEach(function(button) {
+    button.addEventListener("click", function() {
+        calculatorInput(button.dataset.calc);
+    });
+});
+
+
+/* THEME CONTROL */
+
+const themeToggle =
+    document.getElementById("themeToggle");
+const themeOptions =
+    document.getElementById("themeOptions");
+const themeButtons =
+    document.querySelectorAll(".theme-options button");
+
+function setTheme(theme) {
+    if (!["light", "dark", "power"].includes(theme)) {
+        theme = "dark";
+    }
+
+    document.body.className = theme;
+
+    themeButtons.forEach(function(button) {
+        const active = button.dataset.theme === theme;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+
+    try {
+        localStorage.setItem("converterTheme", theme);
+    } catch (error) {
+        // Storage unavailable.
+    }
+}
+
+themeToggle.addEventListener("click", function() {
+    const opening = themeOptions.hidden;
+    themeOptions.hidden = !opening;
+    themeToggle.setAttribute(
+        "aria-expanded",
+        String(opening)
+    );
+});
+
+themeButtons.forEach(function(button) {
+    button.addEventListener("click", function() {
+        setTheme(button.dataset.theme);
+        themeOptions.hidden = true;
+        themeToggle.setAttribute("aria-expanded", "false");
+    });
+});
+
+document.addEventListener("click", function(event) {
+    if (!event.target.closest(".theme-menu")) {
+        themeOptions.hidden = true;
+        themeToggle.setAttribute("aria-expanded", "false");
+    }
+});
+
+let savedTheme = "dark";
+
+try {
+    savedTheme =
+        localStorage.getItem("converterTheme") || "dark";
+} catch (error) {
+    // Use default theme.
+}
+
+setTheme(savedTheme);
+</script>
+
+</body>
+</html>
